@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Melbourne Live Traffic + Weather Dashboard</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --fg: #e6eef8;
+      --muted: #9fb3c8;
+      --card: #141a22;
+      --accent: #4da3ff;
+    }
+    html, body { height: 100%; margin: 0; background: var(--bg); color: var(--fg); font-family: system-ui, -apple-system, Segoe UI, Roboto, 'Helvetica Neue', Arial, sans-serif; }
+    header { padding: 16px 20px; position: sticky; top: 0; background: linear-gradient(180deg, rgba(20,26,34,0.95), rgba(20,26,34,0.85)); backdrop-filter: blur(8px); border-bottom: 1px solid #1f2935; z-index: 2; }
+    h1 { margin: 0; font-size: 18px; letter-spacing: 0.4px; }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; padding: 16px; }
+    .col { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+    .card { background: var(--card); border: 1px solid #223042; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; min-height: 200px; }
+    .card header { position: relative; background: #10161d; border-bottom: 1px solid #1f2935; }
+    .card header h2 { font-size: 14px; margin: 0; }
+    .card header .sub { margin-top: 2px; }
+    .panel { position: relative; padding: 0; height: 65vh; }
+    iframe, img { width: 100%; height: 100%; border: 0; display: block; background: #000; }
+    .links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px; border-top: 1px dashed #243345; }
+    .links a { color: var(--accent); text-decoration: none; font-size: 12px; }
+    .badge { display: inline-block; font-size: 11px; padding: 2px 8px; background: #0e233a; color: #9dd1ff; border: 1px solid #294a75; border-radius: 999px; margin-left: 8px; }
+    .controls { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-top: 1px solid #1f2935; background: #10161d; }
+    .controls label { font-size: 12px; color: var(--muted); }
+    .controls input { width: 70px; background: #0b0d10; color: var(--fg); border: 1px solid #2a3a4f; border-radius: 6px; padding: 4px 6px; }
+    footer { padding: 12px 16px; color: var(--muted); font-size: 12px; }
+    @media (max-width: 1100px) {
+      .grid { grid-template-columns: 1fr; }
+      .panel { height: 50vh; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Melbourne Live Traffic + Weather <span class="badge">Auto-refresh</span></h1>
+    <div class="sub">All publicly accessible traffic CCTV and weather views we can embed in one page. If any panel is blocked by the source, use the quick links below it to open directly.</div>
+  </header>
+
+  <div class="grid">
+    <div class="col">
+      <section class="card" id="traffic-all">
+        <header>
+          <h2>All Melbourne traffic cameras (Straya/VicTraffic aggregate)</h2>
+          <div class="sub">Shows the full list of live cameras. This page itself auto-refreshes every ~10–60s per camera.</div>
+        </header>
+        <div class="panel">
+          <!-- Embeds the page that lists all live Melbourne cameras with auto-updating stills -->
+          <iframe id="strayaAll" src="https://straya.io/victoria/melbourne/" referrerpolicy="no-referrer-when-downgrade" loading="lazy"></iframe>
+        </div>
+        <div class="controls">
+          <label for="refresh1">Force refresh (seconds):</label>
+          <input id="refresh1" type="number" value="30" min="10" step="5" />
+        </div>
+        <div class="links">
+          <a href="https://straya.io/victoria/melbourne/" target="_blank" rel="noopener">Open full list on straya.io</a>
+          <a href="https://traffic.transport.vic.gov.au" target="_blank" rel="noopener">Open VicTraffic map</a>
+        </div>
+      </section>
+
+      <section class="card">
+        <header>
+          <h2>Featured intersections and tunnels</h2>
+          <div class="sub">Quick multi-panels for known hotspots. Replace any with your preferred cameras.</div>
+        </header>
+        <div class="panel" style="display:grid;grid-template-columns:1fr 1fr; gap:8px; height:60vh;">
+          <iframe id="cam1" src="https://straya.io/webcams/flinders-street-elizabeth-street-east/" loading="lazy"></iframe>
+          <iframe id="cam2" src="https://straya.io/webcams/west-gate-freeway-at-montague-street-east/" loading="lazy"></iframe>
+        </div>
+        <div class="controls">
+          <label for="refreshFeat">Force refresh (seconds):</label>
+          <input id="refreshFeat" type="number" value="30" min="10" step="5" />
+        </div>
+        <div class="links">
+          <a href="https://straya.io/webcams/flinders-street-elizabeth-street-east/" target="_blank" rel="noopener">Flinders St at Elizabeth St</a>
+          <a href="https://straya.io/webcams/west-gate-freeway-at-montague-street-east/" target="_blank" rel="noopener">West Gate Fwy at Montague St</a>
+        </div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card">
+        <header>
+          <h2>Weather radar — BoM Melbourne 128 km</h2>
+          <div class="sub">Official Bureau of Meteorology radar loop for Melbourne.</div>
+        </header>
+        <div class="panel">
+          <!-- BoM loop page (may restrict embedding). If blocked, open via link below. -->
+          <iframe id="bom" src="https://www.bom.gov.au/products/IDR023.loop.shtml" loading="lazy" referrerpolicy="no-referrer"></iframe>
+        </div>
+        <div class="controls">
+          <label for="refreshBom">Force refresh (seconds):</label>
+          <input id="refreshBom" type="number" value="60" min="15" step="5" />
+        </div>
+        <div class="links">
+          <a href="https://www.bom.gov.au/products/IDR023.loop.shtml" target="_blank" rel="noopener">Open BoM radar loop</a>
+          <a href="https://www.bom.gov.au/products/IDR023.shtml" target="_blank" rel="noopener">Single-image radar (fallback)</a>
+        </div>
+      </section>
+
+      <section class="card">
+        <header>
+          <h2>Weather webcam views — Melbourne</h2>
+          <div class="sub">City vistas showing current sky and visibility.</div>
+        </header>
+        <div class="panel" style="height:45vh;">
+          <iframe id="meteoblue" src="https://www.meteoblue.com/en/weather/webcams/melbourne_australia_2158177" loading="lazy"></iframe>
+        </div>
+        <div class="controls">
+          <label for="refreshMb">Force refresh (seconds):</label>
+          <input id="refreshMb" type="number" value="45" min="15" step="5" />
+        </div>
+        <div class="links">
+          <a href="https://www.meteoblue.com/en/weather/webcams/melbourne_australia_2158177" target="_blank" rel="noopener">Open Meteoblue webcams</a>
+          <a href="https://zoom.earth/places/australia/melbourne/" target="_blank" rel="noopener">Zoom Earth — live satellite</a>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    Sources: VicTraffic/VicRoads via straya.io, Bureau of Meteorology, Meteoblue. This page simply embeds publicly accessible views. Respect each source’s terms of use.
+  </footer>
+
+  <script>
+    // Generic function to force-refresh iframe by cache-busting the URL
+    function startAutoRefresh(iframeId, inputId) {
+      const iframe = document.getElementById(iframeId);
+      const input = document.getElementById(inputId);
+      function refresh() {
+        try {
+          const u = new URL(iframe.src);
+          u.searchParams.set("_t", Date.now().toString());
+          iframe.src = u.toString();
+        } catch (e) {
+          // If iframe src is not a valid URL, ignore
+        }
+        schedule();
+      }
+      function schedule() {
+        const s = Math.max(parseInt(input.value || "30", 10), 5) * 1000;
+        setTimeout(refresh, s);
+      }
+      schedule();
+    }
+
+    // Start timers
+    startAutoRefresh("strayaAll", "refresh1");
+    startAutoRefresh("cam1", "refreshFeat");
+    startAutoRefresh("cam2", "refreshFeat");
+    startAutoRefresh("bom", "refreshBom");
+    startAutoRefresh("meteoblue", "refreshMb");
+  </script>
+</body>
+</html>
